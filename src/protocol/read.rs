@@ -347,16 +347,16 @@ impl IecDriver {
     // loop.
     fn get_read_num_iter_bytes(protocol: ProtocolType) -> usize {
         match protocol {
-            ProtocolType::Cbm | ProtocolType::S1 | ProtocolType::S2 => DEFAULT_READ_ITER_BYTES,
-            ProtocolType::PP => PP_READ_ITER_BYTES,
-            ProtocolType::P2
+            ProtocolType::Cbm
+            | ProtocolType::S1
+            | ProtocolType::S2
+            | ProtocolType::P2
             | ProtocolType::Nib
             | ProtocolType::NibCommand
             | ProtocolType::NibSrq
-            | ProtocolType::NibSrqCommand
-            | ProtocolType::Tap
-            | ProtocolType::TapConfig
-            | ProtocolType::None => {
+            | ProtocolType::NibSrqCommand => DEFAULT_READ_ITER_BYTES,
+            ProtocolType::PP => PP_READ_ITER_BYTES,
+            ProtocolType::Tap | ProtocolType::TapConfig | ProtocolType::None => {
                 unreachable!("Read: Unsupported protocol type")
             }
         }
@@ -385,8 +385,8 @@ impl IecDriver {
             | ProtocolType::S1
             | ProtocolType::S2
             | ProtocolType::PP
-            | ProtocolType::P2
-            | ProtocolType::Nib => {
+            | ProtocolType::P2 => {}
+            ProtocolType::Nib => {
                 // Set suppress_nib_command to false
                 self.set_suppress_nib_command(false);
 
@@ -432,8 +432,8 @@ impl IecDriver {
             | ProtocolType::PP
             | ProtocolType::P2
             | ProtocolType::Nib
-            | ProtocolType::NibCommand
-            | ProtocolType::NibSrq => {
+            | ProtocolType::NibCommand => {}
+            ProtocolType::NibSrq => {
                 // Release all lines
                 self.bus.release_lines(IO_SRQ | IO_CLK | IO_DATA | IO_ATN);
             }

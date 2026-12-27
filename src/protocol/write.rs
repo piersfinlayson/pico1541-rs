@@ -139,7 +139,7 @@ impl IecDriver {
         if flags.is_atn() {
             self.bus.set_lines(IO_CLK | IO_ATN);
         } else {
-            self.bus.release_clock();
+            self.bus.set_lines(IO_CLK);
         }
 
         // Short delay to let lines settle
@@ -313,16 +313,16 @@ impl IecDriver {
     // loop.
     fn get_write_num_iter_bytes(protocol: ProtocolType) -> usize {
         match protocol {
-            ProtocolType::Cbm => DEFAULT_WRITE_ITER_BYTES,
-            ProtocolType::S1 | ProtocolType::S2 | ProtocolType::PP => PP_WRITE_ITER_BYTES,
-            ProtocolType::P2
+            ProtocolType::Cbm
+            | ProtocolType::S1
+            | ProtocolType::S2
+            | ProtocolType::P2
             | ProtocolType::Nib
             | ProtocolType::NibCommand
             | ProtocolType::NibSrq
-            | ProtocolType::NibSrqCommand
-            | ProtocolType::Tap
-            | ProtocolType::TapConfig
-            | ProtocolType::None => {
+            | ProtocolType::NibSrqCommand => DEFAULT_WRITE_ITER_BYTES,
+            ProtocolType::PP => PP_WRITE_ITER_BYTES,
+            ProtocolType::Tap | ProtocolType::TapConfig | ProtocolType::None => {
                 unreachable!("Write: Unsupported protocol type")
             }
         }
