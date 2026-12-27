@@ -123,6 +123,10 @@ impl IecDriver {
     // A dedicated function to the startup routine for a CBM protocol write,
     // as it's quite involved, and can fail.
     fn cbm_startup_write(&mut self, flags: ProtocolFlags) -> Result<(), DriverError> {
+        // Forget any EOI from an earlier read, or the next read would end
+        // before it began.  The host only clears it itself in some cases.
+        self.clear_eoi();
+
         // Check if any device is present on the bus.  If both lines stay low
         // then this check fails - and corresponds to a device present but
         // powered off.  If we stayed, we'd get stuck in wait_for_listener().

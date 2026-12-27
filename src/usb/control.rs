@@ -454,10 +454,18 @@ fn reboot_dfu() -> ! {
     }
     #[cfg(feature = "pico2")]
     {
-        // Doesn't appear to reboot the device in BOOTSEL mode, not sure why
+        // The boot ROM does this with the watchdog, and loads it with the
+        // delay: with 0 the device hung, and never rebooted.  The Pico SDK
+        // uses 10ms.
+        const DELAY_MS: u32 = 10;
         const REBOOT_TYPE_BOOTSEL: u32 = 0x0002;
         const NO_RETURN_ON_SUCCESS: u32 = 0x0100;
-        let _ = embassy_rp::rom_data::reboot(REBOOT_TYPE_BOOTSEL | NO_RETURN_ON_SUCCESS, 0, 0, 0);
+        let _ = embassy_rp::rom_data::reboot(
+            REBOOT_TYPE_BOOTSEL | NO_RETURN_ON_SUCCESS,
+            DELAY_MS,
+            0,
+            0,
+        );
         #[allow(clippy::empty_loop)]
         loop {}
     }
